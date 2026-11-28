@@ -364,18 +364,44 @@
   when: cleanup_test_files_by_keywords | length > 0
   changed_when: false
 
-- name: Merge AutoDocTest fragments into AutoDocTests.tst.autogen.md and remove fragments
+- name: Merge AutoDocTest fragments extracted from the same example into one .autogen.md file and remove fragments
   shell: |
-    set -- {{ package_name | lower }}*.tst.autogen.md
-    if [ -e "$1" ]; then
-      # merge AutoDocTests into one big testfile to execute in the correct order
-      cat {{ package_name | lower }}*.tst.autogen.md > AutoDocTests.tst.autogen.md
-      rm -f {{ package_name | lower }}*.tst.autogen.md
-      # execute tests in the same session
-      sed -i 's/```jldoctest/```jldoctest AutoDocTests/g' AutoDocTests.tst.autogen.md
-    fi
+    set -e
+    shopt -s nullglob
+    fragments=( {{ package_name | lower }}*.tst.autogen.md )
+
+    # `make match_tests_to_examples` has recorded in every GAP test file the example it was extracted from
+    declare -A source
+    for fragment in "${fragments[@]}"; do
+      source[$fragment]=$(sed -n '/^gap> # extracted from /{s///p;q}' "{{ source_package_path }}/tst/${fragment%.autogen.md}")
+    done
+    # examples having the same file name in different directories
+    ambiguous=$(printf '%s\n' "${source[@]}" | sort -u | sed 's|.*/||' | sort | uniq -d)
+
+    rm -f AutoDocTests.tst.autogen.md
+    declare -A merged
+    for fragment in "${fragments[@]}"; do
+      name=${source[$fragment]##*/}
+      if [ -z "$name" ]; then
+        # fragments of unknown origin are merged into one big testfile
+        name=AutoDocTests
+        target=AutoDocTests.tst.autogen.md
+      else
+        if grep -qxF -- "$name" <<< "$ambiguous"; then
+          name=${source[$fragment]#examples/}
+          name=${name//\//_}
+        fi
+        target=$name.autogen.md
+      fi
+      [ -n "${merged[$target]:-}" ] || : > "$target"
+      merged[$target]=1
+      # the fragments are merged in the order of the documentation, the common label executes them in the same session
+      name="$name" awk '$0 == "```jldoctest" { $0 = $0 " " ENVIRON["name"] } { print }' "$fragment" >> "$target"
+      rm -f "$fragment"
+    done
   args:
     chdir: '{{ target_package_path }}/docs/src'
+    executable: /bin/bash
 
 - name: Execute extra bash commands
   shell: |
