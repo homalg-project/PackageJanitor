@@ -103,17 +103,24 @@ Every group becomes one CI job per Julia version testing only the listed
 files. `make gen` never overwrites the file; it reads it and regenerates
 `.github/workflows/Test.yml` accordingly.
 
+Both `make gen` and `make gen-basic` append the `.md` files in `docs/src` which
+are not listed in any group, e.g. a newly transpiled test file, to the last
+group and update `.github/workflows/Test.yml`. The files are appended as lines
+at the end of the file, so keep the `files` of the last group at the end, in
+the layout shown above. Move an appended file to another group if it should be
+tested there.
+
 The monorepo workflow collects the groups of all its packages when it runs, so
 it tests the same groups in the same jobs, named `<package> (<group>)`. Changes
 to a package's `.github/ci_test_groups.yml` take effect there without
 regenerating anything. A package without this file is not tested by the
 monorepo workflow; run `make gen` in the package to create the default one.
 
-Both `make gen` and `make gen-basic` fail at the very end if the groups do not
-list exactly the `.md` files in `docs/src`, e.g. after a new test file has been
-transpiled. Add the file to a group (or delete `.github/ci_test_groups.yml` to
-get a new default) and run `make gen` again. To test the files of a group
-locally, run:
+Both `make gen` and `make gen-basic` fail at the very end if a group lists a
+file which does not exist in `docs/src`, e.g. after a test file has been
+removed or renamed. Remove the file from the group (or delete
+`.github/ci_test_groups.yml` to get a new default) and run `make gen` again.
+To test the files of a group locally, run:
 
 ```sh
 DOCTEST_FILES=StreamVortexSystem.g.md,StreamVortexSystemLinear.g.md make test

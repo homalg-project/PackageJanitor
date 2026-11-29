@@ -411,6 +411,20 @@
     path: "{{ target_package_path }}/.github/ci_test_groups.yml"
   register: ci_test_groups_file
 
+# relies on the file ending with the files of the last group, as in the default one
+- name: Append the .md files in docs/src which are not listed in any CI test group to the last group
+  shell: printf '      - %s\n' {{ unlisted_files | map('quote') | join(' ') }} >> .github/ci_test_groups.yml
+  args:
+    chdir: '{{ target_package_path }}'
+    executable: /bin/bash
+  vars:
+    listed_files: "{{ (lookup('file', target_package_path ~ '/.github/ci_test_groups.yml') | from_yaml).ci_test_groups | map(attribute='files') | flatten }}"
+    unlisted_files: "{{ docs_src_md_file_names | difference(listed_files) }}"
+  register: appended_to_ci_test_groups
+  when:
+    - ci_test_groups_file.stat.exists
+    - unlisted_files | length > 0
+
 - name: Read the CI test groups from .github/ci_test_groups.yml
   set_fact:
     ci_test_groups: "{{ (lookup('file', target_package_path ~ '/.github/ci_test_groups.yml') | from_yaml).ci_test_groups }}"
@@ -425,28 +439,25 @@
     quiet: true
   when: ci_test_groups_file.stat.exists
 
-- name: Verify that the CI test groups list exactly the .md files in docs/src
-  assert:
-    that:
-      - missing_files | length == 0
-      - unlisted_files | length == 0
-    fail_msg: >-
-      Please update '{{ target_package_path }}/.github/ci_test_groups.yml'.
-      Listed there but missing in docs/src: {{ missing_files }}.
-      In docs/src but not listed in any group, i.e., not tested by the CI: {{ unlisted_files }}.
-    quiet: true
+- name: Verify that the CI test groups list only .md files in docs/src
+  fail:
+    msg: >-
+      '{{ target_package_path }}/.github/ci_test_groups.yml' lists files which are missing in docs/src:
+      {{ missing_files | join(', ') }}.
+      Remove them from the groups (or delete the file to get a new default one) and run `make gen` again.
   vars:
-    listed_files: "{{ ci_test_groups | map(attribute='files') | flatten }}"
-    missing_files: "{{ listed_files | difference(docs_src_md_file_names) }}"
-    unlisted_files: "{{ docs_src_md_file_names | difference(listed_files) }}"
-  when: ci_test_groups_file.stat.exists
+    missing_files: "{{ ci_test_groups | map(attribute='files') | flatten | difference(docs_src_md_file_names) }}"
+  when:
+    - ci_test_groups_file.stat.exists
+    - missing_files | length > 0
 
+# the workflow is generated from the groups, so a basic run must also update it after appending files
 - name: Add package test workflow
   template:
     src: package_Test.yml.j2
     dest: "{{ target_package_path }}/.github/workflows/Test.yml"
     mode: '0644'
-  when: gen_basic == '0'
+  when: gen_basic == '0' or appended_to_ci_test_groups is changed
 
 - name: Display success message
   debug:
