@@ -41,8 +41,6 @@ jobs:
         uses: julia-actions/setup-julia@v3
         with:
           version: ${{ '{{' }} matrix.julia-version }}
-      - name: Restore Julia cache
-        uses: julia-actions/cache@v2
       - name: Instantiate and test package
         run: julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.test()'
         env:
