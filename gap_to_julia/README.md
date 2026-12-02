@@ -80,6 +80,10 @@ Dependencies in `site.yml` are maintained manually. Compare them with the
 commented GAP dependencies generated in the package's `Project.toml`, and add
 any missing package UUIDs to [files/UUIDs](files/UUIDs).
 
+Generated packages export their own names after loading `post_init.jl` and 
+also re-export the exported non-module names of their direct dependencies,
+except names excluded by CAP's GAP emulation.
+
 ## Split the tests of a package into several CI jobs
 
 Every package has a `.github/ci_test_groups.yml` which determines the CI jobs
