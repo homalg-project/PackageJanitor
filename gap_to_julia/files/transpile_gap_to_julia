@@ -81,10 +81,7 @@ syntax_replacements() {
 	| sed 's/\.( \([^)]*\) )/[\1]/g' \
 	| sed 's/\.(\([^)]*\))/[\1]/g' \
 	| if [ "$2" = "--test-input-only" ]; then perl "$SCRIPT_DIR/convert_gap_ranges" --test-input-only; else perl "$SCRIPT_DIR/convert_gap_ranges"; fi \
-	| sed 's/{ arg } ->/( arg... ) ->/g' \
-	| sed 's/{\([^}]*\)} ->/(\1) ->/g' \
-	| sed 's/{/[/g' \
-	| sed 's/}/]/g' \
+	| if [ "$2" = "--test-input-only" ]; then perl "$SCRIPT_DIR/convert_gap_braces" --test-input-only; else perl "$SCRIPT_DIR/convert_gap_braces"; fi \
 	| sed 's/function( arg )/function( arg... )/g' \
 	| sed 's/function ( arg )/function ( arg... )/g' \
 	| sed 's/Method( \\\[\\\],/Method( getindex,/g' \

@@ -1,0 +1,97 @@
+use strict;
+use warnings;
+
+# Rewrites the curly braces of GAP code so that the code becomes valid Julia.
+# This is one step of `syntax_replacements` in transpile_gap_to_julia.
+#
+# Usage (reads standard input, writes standard output):
+#
+#     perl convert_gap_braces                    < file.gi
+#     perl convert_gap_braces --test-input-only  < file.tst
+#
+# Nothing but the braces is changed, except that rule 1 also adds `...`.
+#
+# WHAT IS CONVERTED (the rules are tried in this order)
+#
+#   1. A function taking any number of arguments, written exactly like this:
+#          { arg } -> f( arg )        becomes    ( arg... ) -> f( arg )
+#
+#   2. Any other short function. `{`, `}` and ` ->` must be on the same line:
+#          { x, y } -> x + y          becomes    ( x, y ) -> x + y
+#          { } -> 1                   becomes    ( ) -> 1
+#
+#   3. Every remaining brace. In GAP code these select a sublist:
+#          list{[ 1, 2 ]}             becomes    list[[ 1, 2 ]]
+#
+# WHAT IS LEFT UNCHANGED
+#
+#   A. Strings. They may contain \" and may span several lines:
+#          "v_{1}"                    stays      "v_{1}"
+#
+#   B. Comments, from `#` to the end of the line:
+#          # see { x }                stays      # see { x }
+#
+#   C. Only with --test-input-only: every line which does not start with
+#      `gap> ` or `> `. In a test file these lines are the expected output
+#      and not GAP code:
+#          gap> Display( S );
+#          { 0, 1, 2 }                stays      { 0, 1, 2 }
+#
+#   A `#` inside a string is not a comment and a `"` inside a comment is not
+#   a string: whichever of the two starts first decides.
+#
+# TRIPLE-QUOTED STRINGS
+#
+#   The text between """ and """ is treated as GAP code.
+#   It is therefore converted like any other code, which again
+#   leaves the strings and comments inside of it unchanged:
+#          """{ } -> "{" """          becomes    """( ) -> "{" """
+#
+
+sub convert_gap_braces {
+    my ($text) = @_;
+    my @protected;
+
+    # A and B: put strings and comments aside. Each one is replaced by a
+    # numbered marker. A triple-quoted string is converted first.
+    $text =~ s~(\x22\x22\x22(?:\\.|(?!\x22\x22\x22).)*(?:\x22\x22\x22|\z)|\x22(?:\\.|[^\x22\\])*(?:\x22|\z)|\#[^\n]*)~{
+        my $match = $1;
+        my $quote = "\x22" x 3;
+
+        if (substr( $match, 0, 3 ) eq $quote) {
+            my $closed = substr( $match, -3 ) eq $quote;
+            my $content = substr( $match, 3, length( $match ) - 3 - ( $closed ? 3 : 0 ) );
+            my $converted = $quote . convert_gap_braces($content) . ( $closed ? $quote : '' );
+            push @protected, $converted;
+            "\x00" . $#protected . "\x00";
+        } else {
+            push @protected, $match;
+            "\x00" . $#protected . "\x00";
+        }
+    }~gse;
+
+    # Rules 1, 2 and 3.
+    $text =~ s/\{ arg \} ->/( arg... ) ->/g;
+    $text =~ s/\{([^}\n]*)\} ->/($1) ->/g;
+    $text =~ s/[{}]/$& eq '{' ? '[' : ']'/ge;
+
+    # Replace the markers by the strings and comments which were put aside.
+    $text =~ s/\x00(\d+)\x00/$protected[$1]/ge;
+
+    return $text;
+}
+
+my $test_input_only = @ARGV && $ARGV[0] eq '--test-input-only';
+shift @ARGV if $test_input_only;
+
+local $/;
+my $text = <>;
+
+if ($test_input_only) {
+    # C: convert each block of input lines, leave all other lines alone.
+    $text =~ s/((?:^(?:gap> |> ).*\n?)+)/convert_gap_braces($1)/gme;
+} else {
+    $text = convert_gap_braces($text);
+}
+
+print $text;
