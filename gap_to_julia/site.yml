@@ -895,7 +895,6 @@
             - CartesianCategories
             - ToolsForCategoricalTowers
             - Toposes
-            - FpCategories
           weak_dependencies:
           extras:
             - Test
@@ -908,7 +907,6 @@
             - CartesianCategories
             - ToolsForCategoricalTowers
             - Toposes
-            - FpCategories
             - LocalesForCAP
           extensions:
           import_dependencies: true
@@ -917,7 +915,7 @@
           test_upto_whitespaces: true
           disable_method_overwrite_warning: false
           cleanup_test_files_by_keywords:
-            - drop_in_Julia
+            - drop_example_in_Julia
             - HomalgFieldOfRationalsInSingular
             - PreSheaves
             - CapJitPrecompileCategoryAndCompareResult
