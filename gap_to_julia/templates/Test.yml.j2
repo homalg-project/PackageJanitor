@@ -118,12 +118,6 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Set up Julia
-        uses: julia-actions/setup-julia@v3
-        with:
-          version: '1.12'
-      - name: Install all packages
-        run: make install
       - name: Run update_subsplits script
         env:
           JULIA_SUBSPLIT_TOKEN: ${{ '{{' }} secrets.SUBSPLIT_PUSH_SECRET }}
