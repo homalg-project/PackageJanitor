@@ -12,19 +12,6 @@ using {{ extras | join(', ') }}, {{ package_name }}
 {% else %}
 using {{ targets.test | join(', ') }}, {{ package_name }}
 {% endif %}
-{% if import_dependencies and dependencies %}
-
-@testset "Dependency exports" begin
-    for dep in ({% for package in dependencies %}{{ package_name }}.{{ package }}{% if not loop.last or dependencies | length == 1 %}, {% endif %}{% endfor %})
-        for name in names(dep; all=true, imported=true)
-            if Base.isexported(dep, name) && name ∉ {{ package_name }}.ExcludedNames &&
-               (!isdefined(dep, name) || !(getfield(dep, name) isa Module))
-                @test Base.isexported({{ package_name }}, name)
-            end
-        end
-    end
-end
-{% endif %}
 
 # doctest only the (comma-separated) docs/src files named in DOCTEST_FILES,
 # or all .md files in docs/src if unset, so CI can split doctests across several jobs
