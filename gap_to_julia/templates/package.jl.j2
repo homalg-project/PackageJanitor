@@ -25,6 +25,7 @@ for n in names(@__MODULE__; all=true)
         @eval export $n
     end
 end
+{% if import_dependencies and dependencies %}
 
 for dep in ({{ dependencies | join(', ') }}{% if dependencies | length == 1 %},{% endif %})
     for n in names(dep; all=true, imported=true)
@@ -34,5 +35,6 @@ for dep in ({{ dependencies | join(', ') }}{% if dependencies | length == 1 %},{
         end
     end
 end
+{% endif %}
 
 end # module {{ package_name }}
