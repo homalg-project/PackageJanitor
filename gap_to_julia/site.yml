@@ -214,6 +214,7 @@
           pre_init_file_exists: true
           post_init_file_exists: true
           cleanup_test_files_by_keywords:
+            - drop_example_in_Julia
             - DummyRing
             - DummyCommutativeSemiring
             - CapFunctor
