@@ -448,9 +448,6 @@
             needed_other_repositories:
               - homalg_project
               - CAP_project
-            tests_additional_packages_to_load:
-              - ToolsForCategoricalTowers
-              - LazyCategories
             tests_only_basic: true
             has_subsplit: true
           - name: ZariskiFrames
