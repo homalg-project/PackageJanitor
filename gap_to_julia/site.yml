@@ -894,7 +894,6 @@
             - CAP
             - MonoidalCategories
             - CartesianCategories
-            - ToolsForCategoricalTowers
             - Toposes
           weak_dependencies:
           extras:
@@ -906,7 +905,6 @@
             - CAP
             - MonoidalCategories
             - CartesianCategories
-            - ToolsForCategoricalTowers
             - Toposes
             - LocalesForCAP
           extensions:
