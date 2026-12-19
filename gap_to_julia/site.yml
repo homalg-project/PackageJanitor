@@ -1198,7 +1198,7 @@
       vars:
         package:
           name: Toposes
-          source: CategoricalTowers
+          source: CAP_project
           target: CAP_project.jl
           dependencies:
             - CAP

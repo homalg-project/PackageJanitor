@@ -440,21 +440,6 @@
               - SubcategoriesForCAP
             tests_only_basic: true
             has_subsplit: true
-          - name: Toposes
-            description: "Elementary toposes"
-            doc_additional_latex_preamble: |
-              \usepackage{mathtools}
-              \DeclareUnicodeCharacter{2205}{\ensuremath{\emptyset}}
-              \DeclareUnicodeCharacter{2C76}{\ensuremath{\vdash}\!\!}
-              \DeclareUnicodeCharacter{2192}{\ensuremath{\!\!\rightarrow\!}}
-              \DeclareUnicodeCharacter{21AA}{\ensuremath{\!\!\hookrightarrow\!}}
-              \DeclareUnicodeCharacter{21A0}{\ensuremath{\!\!\twoheadrightarrow\!}}
-              \DeclareUnicodeCharacter{2B47}{\ensuremath{\!\!\xrightarrow{\sim}\!}}
-            needed_other_repositories:
-              - homalg_project
-              - CAP_project
-            tests_only_basic: true
-            has_subsplit: true
           - name: ZariskiFrames
             description: "(Co)frames/Locales of Zariski closed/open subsets of affine, projective, or toric varieties"
             has_HOMALG_IO: true
@@ -504,7 +489,6 @@
               - PresheafCategories
               - QuotientCategories
               - LazyCategories
-              - Toposes
               - LocalesForCAP
               - SliceCategories
               - SubcategoriesForCAP
@@ -534,7 +518,6 @@
           needed_other_repositories:
             - homalg_project
             - CAP_project
-            - Toposes
           tests_without_precompiled_code: true
           gap_to_julia:
             julia_repositories:
@@ -763,7 +746,6 @@
         ci_additional_repositories:
           - homalg_project
           - CAP_project
-          - Toposes
           - FinSetsForCAP
           - QPA2
           - FpCategories
@@ -923,6 +905,20 @@
               - MatricesForHomalg
               - GaussForHomalg
             tests_only_basic: true
+          - name: Toposes
+            description: "Elementary toposes"
+            doc_additional_latex_preamble: |
+              \usepackage{mathtools}
+              \DeclareUnicodeCharacter{2205}{\ensuremath{\emptyset}}
+              \DeclareUnicodeCharacter{2C76}{\ensuremath{\vdash}\!\!}
+              \DeclareUnicodeCharacter{2192}{\ensuremath{\!\!\rightarrow\!}}
+              \DeclareUnicodeCharacter{21AA}{\ensuremath{\!\!\hookrightarrow\!}}
+              \DeclareUnicodeCharacter{21A0}{\ensuremath{\!\!\twoheadrightarrow\!}}
+              \DeclareUnicodeCharacter{2B47}{\ensuremath{\!\!\xrightarrow{\sim}\!}}
+            needed_other_repositories:
+              - homalg_project
+            tests_only_basic: true
+            has_subsplit: true
           - name: ToricSheaves
             description: Toric sheaves as Serre quotients
             tests_additional_packages_to_load:
@@ -941,6 +937,7 @@
           - packages:
               - CartesianCategories
               - MonoidalCategories
+              - Toposes
           - packages:
               - ComplexesAndFilteredObjectsForCAP
               - InternalExteriorAlgebraForCAP
@@ -1027,7 +1024,6 @@
           tests_only_basic: true
         ci_additional_repositories:
           - CAP_project
-          - Toposes
           - ToolsForCategoricalTowers
           - QuotientCategories
           - FinSetsForCAP
@@ -1326,7 +1322,7 @@
               - path: HigherHomologicalAlgebra/StableCategories
               - path:        CategoricalTowers/SubcategoriesForCAP
               - path:        CategoricalTowers/ToolsForCategoricalTowers
-              - path:        CategoricalTowers/Toposes
+              - path:              CAP_project/Toposes
               - path:              CAP_project/ToricSheaves
               - path: HigherHomologicalAlgebra/TriangulatedCategories
               - path:        CategoricalTowers/ZariskiFrames
