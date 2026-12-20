@@ -791,6 +791,7 @@
           extras:
             - Test
             - Documenter
+            - FinSetsForCAP
           targets:
             test: default
           test_imports:
@@ -800,6 +801,7 @@
             - AdditiveClosuresForCAP
             - ToolsForCategoricalTowers
             - Toposes
+            - FinSetsForCAP
             - LazyCategories
           extensions:
           import_dependencies: true
