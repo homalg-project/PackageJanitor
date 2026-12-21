@@ -731,6 +731,15 @@
               - AdditiveClosuresForCAP
               - DerivedCategories
             tests_only_basic: true
+          - name: DgComplexesCategories
+            description: Category of graded (co)chain complexes of an additive category
+            doc_additional_latex_preamble: |
+              \usepackage{amsmath}
+              \usepackage[T1]{fontenc}
+              \usepackage{tikz}
+              \usetikzlibrary{shapes,arrows,matrix}
+              \usepackage{tikz-cd}
+            tests_only_basic: true
         ci_test_groups:
           - packages:
               - ComplexesCategories
@@ -743,6 +752,8 @@
           - packages:
               - StableCategories
               - TriangulatedCategories
+          - packages:
+              - DgComplexesCategories
         ci_additional_repositories:
           - homalg_project
           - CAP_project
