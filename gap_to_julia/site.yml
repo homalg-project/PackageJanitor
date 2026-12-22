@@ -358,7 +358,7 @@
       vars:
         package:
           name: FinSetsForCAP
-          source: ''
+          source: CAP_project
           target: CAP_project.jl
           dependencies:
             - CAP
