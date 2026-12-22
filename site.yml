@@ -781,9 +781,9 @@
               \geometry{left=26mm,right=26mm}
             tests_additional_packages_to_load:
               - IO_ForHomalg
+              - RingsForHomalg
               - FreydCategoriesForCAP
               - LinearAlgebraForCAP
-              - RingsForHomalg
           - name: ComplexesAndFilteredObjectsForCAP
             description: Implementation of complexes, cocomplexes and filtered objects for CAP
             tests_only_basic: true
