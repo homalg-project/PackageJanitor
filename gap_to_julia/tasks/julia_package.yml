@@ -392,36 +392,41 @@
     fragments=( {{ package_name | lower }}*.tst.autogen.md )
 
     # AutoDoc records in a GAP test file the file every example was written in, e.g. `# examples/Foo.g:7-33`
-    declare -A source
-    for fragment in "${fragments[@]}"; do
+    # Use indexed arrays for compatibility with Bash 3.2 (macOS).
+    source=()
+    for i in "${!fragments[@]}"; do
+      fragment=${fragments[$i]}
       origins=$(awk 'prev == "" && /^# .+:[0-9]+-[0-9]+$/ { sub(/^# /, ""); sub(/:[0-9]+-[0-9]+$/, ""); print } { prev = $0 }' "{{ source_package_path }}/tst/${fragment%.autogen.md}" | sort -u)
       # the example is only known if the test file was extracted from a single file in examples/
       if [[ $origins == examples/* && $origins != *$'\n'* ]]; then
-        source[$fragment]=$origins
+        source[$i]=$origins
       else
-        source[$fragment]=
+        source[$i]=
       fi
     done
     # examples having the same file name in different directories
     ambiguous=$(printf '%s\n' "${source[@]}" | sort -u | sed 's|.*/||' | sort | uniq -d)
 
     rm -f AutoDocTests.tst.autogen.md
-    declare -A merged
-    for fragment in "${fragments[@]}"; do
-      name=${source[$fragment]##*/}
+    merged=()
+    for i in "${!fragments[@]}"; do
+      fragment=${fragments[$i]}
+      name=${source[$i]##*/}
       if [ -z "$name" ]; then
         # fragments of unknown origin are merged into one big testfile
         name=AutoDocTests
         target=AutoDocTests.tst.autogen.md
       else
         if grep -qxF -- "$name" <<< "$ambiguous"; then
-          name=${source[$fragment]#examples/}
+          name=${source[$i]#examples/}
           name=${name//\//_}
         fi
         target=$name.autogen.md
       fi
-      [ -n "${merged[$target]:-}" ] || : > "$target"
-      merged[$target]=1
+      if ! printf '%s\n' "${merged[@]}" | grep -qxF -- "$target"; then
+        : > "$target"
+        merged+=( "$target" )
+      fi
       # the fragments are merged in the order of the documentation, the common label executes them in the same session
       name="$name" awk '$0 == "```jldoctest" { $0 = $0 " " ENVIRON["name"] } { print }' "$fragment" >> "$target"
       rm -f "$fragment"

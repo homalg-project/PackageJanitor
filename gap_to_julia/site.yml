@@ -358,7 +358,7 @@
       vars:
         package:
           name: FinSetsForCAP
-          source: ''
+          source: CAP_project
           target: CAP_project.jl
           dependencies:
             - CAP
@@ -791,6 +791,7 @@
           extras:
             - Test
             - Documenter
+            - FinSetsForCAP
           targets:
             test: default
           test_imports:
@@ -800,6 +801,7 @@
             - AdditiveClosuresForCAP
             - ToolsForCategoricalTowers
             - Toposes
+            - FinSetsForCAP
             - LazyCategories
           extensions:
           import_dependencies: true

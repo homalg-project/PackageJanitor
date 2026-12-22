@@ -60,7 +60,6 @@
             - homalg_project
             - CAP_project
             - CategoricalTowers
-            - FinSetsForCAP
             - QPA2
             - alcove
           tests_additional_packages_to_load:
@@ -98,7 +97,6 @@
               - homalg_project
               - CAP_project
               - QPA2
-              - FinSetsForCAP
             tests_additional_packages_to_load:
               - IO_ForHomalg
             tests_only_basic: true
@@ -129,7 +127,6 @@
               - homalg_project
               - CAP_project
               - QPA2
-              - FinSetsForCAP
             tests_additional_packages_to_load:
               - ToolsForCategoricalTowers ## load before FinSetsForCAP
               - FinSetsForCAP       ## load before FreydCategoriesForCAP
@@ -186,7 +183,6 @@
               - homalg_project
               - CAP_project
               - QPA2
-              - FinSetsForCAP
             tests_additional_packages_to_load:
               - Digraphs
             tests_only_basic: true
@@ -209,7 +205,6 @@
             needed_other_repositories:
               - homalg_project
               - CAP_project
-              - FinSetsForCAP
             tests_additional_packages_to_load:
               - IO_ForHomalg
             tests_only_basic: true
@@ -222,7 +217,6 @@
               - homalg_project
               - CAP_project
               - QPA2
-              - FinSetsForCAP
             doc_additional_latex_preamble: |
               \usepackage{mathtools}
               \usepackage{tikz-cd}
@@ -496,39 +490,6 @@
               - CategoriesWithAmbientObjects
               - CatReps
 
-- name: FinSetsForCAP
-  hosts: FinSetsForCAP
-  connection: local
-  vars:
-    pkg_dir: "~/.gap/pkg/"
-  tasks:
-    - import_tasks: tasks/package.yml
-      vars:
-        package:
-          name: FinSetsForCAP
-          description: "The (skeletal) elementary topos of finite sets"
-          doc_additional_latex_preamble: |
-            \usepackage{mathtools}
-            \DeclareUnicodeCharacter{2205}{\ensuremath{\emptyset}}
-            \DeclareUnicodeCharacter{2C76}{\ensuremath{\vdash}\!\!}
-            \DeclareUnicodeCharacter{2192}{\ensuremath{\!\!\rightarrow\!}}
-            \DeclareUnicodeCharacter{21AA}{\ensuremath{\!\!\hookrightarrow\!}}
-            \DeclareUnicodeCharacter{21A0}{\ensuremath{\!\!\twoheadrightarrow\!}}
-            \DeclareUnicodeCharacter{2B47}{\ensuremath{\!\!\xrightarrow{\sim}\!}}
-          needed_other_repositories:
-            - homalg_project
-            - CAP_project
-          tests_without_precompiled_code: true
-          gap_to_julia:
-            julia_repositories:
-              - repository: CAP_project.jl
-                packages:
-                  - CAP
-                  - MonoidalCategories
-                  - CartesianCategories
-                  - Toposes
-                  - FinSetsForCAP
-
 - name: FinGSetsForCAP
   hosts: FinGSetsForCAP
   connection: local
@@ -590,7 +551,6 @@
             - homalg_project
             - CAP_project
             - CategoricalTowers
-            - FinSetsForCAP
 
 - name: ZXCalculusForCAP
   hosts: ZXCalculusForCAP
@@ -614,7 +574,6 @@
           needed_other_repositories:
             - homalg_project
             - CAP_project
-            - FinSetsForCAP
             - QPA2
             - CategoricalTowers
           tests_without_precompiled_code: true
@@ -731,6 +690,15 @@
               - AdditiveClosuresForCAP
               - DerivedCategories
             tests_only_basic: true
+          - name: DgComplexesCategories
+            description: Category of graded (co)chain complexes of an additive category
+            doc_additional_latex_preamble: |
+              \usepackage{amsmath}
+              \usepackage[T1]{fontenc}
+              \usepackage{tikz}
+              \usetikzlibrary{shapes,arrows,matrix}
+              \usepackage{tikz-cd}
+            tests_only_basic: true
         ci_test_groups:
           - packages:
               - ComplexesCategories
@@ -743,10 +711,11 @@
           - packages:
               - StableCategories
               - TriangulatedCategories
+          - packages:
+              - DgComplexesCategories
         ci_additional_repositories:
           - homalg_project
           - CAP_project
-          - FinSetsForCAP
           - QPA2
           - FpCategories
           - FpLinearCategories
@@ -818,6 +787,29 @@
           - name: ComplexesAndFilteredObjectsForCAP
             description: Implementation of complexes, cocomplexes and filtered objects for CAP
             tests_only_basic: true
+          - name: FinSetsForCAP
+            description: "The (skeletal) elementary topos of finite sets"
+            doc_additional_latex_preamble: |
+              \usepackage{mathtools}
+              \DeclareUnicodeCharacter{2205}{\ensuremath{\emptyset}}
+              \DeclareUnicodeCharacter{2C76}{\ensuremath{\vdash}\!\!}
+              \DeclareUnicodeCharacter{2192}{\ensuremath{\!\!\rightarrow\!}}
+              \DeclareUnicodeCharacter{21AA}{\ensuremath{\!\!\hookrightarrow\!}}
+              \DeclareUnicodeCharacter{21A0}{\ensuremath{\!\!\twoheadrightarrow\!}}
+              \DeclareUnicodeCharacter{2B47}{\ensuremath{\!\!\xrightarrow{\sim}\!}}
+            needed_other_repositories:
+              - homalg_project
+            tests_without_precompiled_code: true
+            has_subsplit: true
+            gap_to_julia:
+              julia_repositories:
+                - repository: CAP_project.jl
+                  packages:
+                    - CAP
+                    - MonoidalCategories
+                    - CartesianCategories
+                    - Toposes
+                    - FinSetsForCAP
           - name: FreydCategoriesForCAP
             description: Freyd categories - Formal (co)kernels for additive categories
             has_HOMALG_IO: true
@@ -947,6 +939,8 @@
           - packages:
               - CompilerForCAP
           - packages:
+              - FinSetsForCAP
+          - packages:
               - LinearAlgebraForCAP
               - LinearClosuresForCAP
               - AdditiveClosuresForCAP
@@ -1026,7 +1020,6 @@
           - CAP_project
           - ToolsForCategoricalTowers
           - QuotientCategories
-          - FinSetsForCAP
           - FpCategories
           - LocalesForCAP
           - ZariskiFrames
@@ -1288,7 +1281,7 @@
               - path: HigherHomologicalAlgebra/ComplexesCategories
               - path: HigherHomologicalAlgebra/DerivedCategories
               - path:        CategoricalTowers/ExteriorPowersCategories
-              - path:                          FinSetsForCAP
+              - path:              CAP_project/FinSetsForCAP
               - path:                          FinGSetsForCAP
               - path:        CategoricalTowers/FiniteCocompletions
               - path:        CategoricalTowers/FpCategories
